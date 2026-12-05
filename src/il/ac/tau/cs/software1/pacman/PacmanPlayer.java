@@ -43,9 +43,11 @@ public class PacmanPlayer extends PacmanGameObject {
 		else if (other instanceof PacmanBonus) {
 			PacmanBonus bonus = (PacmanBonus) other;
 
-			if (score + bonus.bonusScore <= mInventoryComponent.getMaxWeight()) {
+			if (mInventoryComponent.getInventory().getTotalWeight() + bonus.bonusScore <= mInventoryComponent
+					.getMaxWeight()) {
 				bonus.getTransformComponent().position = mInventoryComponent.getInventoryPosition();
 				mInventoryComponent.getInventory().collect(bonus);
+				addScore(bonus.bonusScore);
 			}
 		}
 	}
