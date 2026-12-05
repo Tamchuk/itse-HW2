@@ -24,9 +24,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    ////////////////////////////////////
+    ////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    ////////////////////////////////////
+    ////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -76,9 +76,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    ////////////////////////////////////
+    ////////////////////////////////
     // Questions 1 - 5: implement these
-    ////////////////////////////////////
+    ////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -189,8 +189,7 @@ public class BigramModel {
         // Parse the whole vocab file
         while ((line = vocabReader.readLine()) != null) {
             String[] tokens = line.split(",");
-            // Trusting the index in the file, but instructions said we can assume it's
-            // valid
+            // Trusting the index in the file, instructions said we can assume it's valid
             newVocabulary[Integer.parseInt(tokens[0])] = tokens[1];
         }
 
@@ -229,16 +228,10 @@ public class BigramModel {
         }
 
         String[] words = sentence.split(" ");
-        int curr = findIndex(mVocabulary, words[0]);
-        if (curr == ELEMENT_NOT_FOUND) {
-            return false;
-        }
         // Checking only the next word, since the current word was checked in previous
         // iteration
-        for (int i = 1; i < words.length; i++) {
-            int prev = curr;
-            curr = findIndex(mVocabulary, words[i]);
-            if (curr == ELEMENT_NOT_FOUND || mBigramCounts[prev][curr] == 0) {
+        for (int i = 0; i < words.length - 1; i++) {
+            if (getBigramCount(words[i], words[i + 1]) == 0) {
                 return false;
             }
         }
@@ -246,10 +239,10 @@ public class BigramModel {
         return true;
     }
 
-    ////////////////////////////////////
+    ////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    ////////////////////////////////////
+    ////////////////////////////////
 
     /*
      * @pre: word is in lowercase
