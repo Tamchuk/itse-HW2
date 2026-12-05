@@ -24,9 +24,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    //////////////////////////////////////////////////////////
+    ////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    //////////////////////////////////////////////////////////
+    ////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -76,9 +76,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    //////////////////////////////////////////////////////////
+    ////////////////////////////////////
     // Questions 1 - 5: implement these
-    //////////////////////////////////////////////////////////
+    ////////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -130,12 +130,12 @@ public class BigramModel {
         String line;
         while ((line = reader.readLine()) != null) {
             String[] tokens = line.split("\\s+");
-            // Iterate until the penultimate token: we want to compare each one to the next.
-            for (int i = 0; i < tokens.length - 1; i++) {
-                int x, y;
-                if (((x = findIndex(vocabulary, normalizeWord(tokens[i]))) != ELEMENT_NOT_FOUND)
-                        && ((y = findIndex(vocabulary, normalizeWord(tokens[i + 1]))) != ELEMENT_NOT_FOUND)) {
-                    output[x][y]++;
+            int curr = findIndex(vocabulary, normalizeWord(tokens[0]));
+            for (int i = 1; i < tokens.length; i++) {
+                int prev = curr;
+                curr = findIndex(vocabulary, normalizeWord(tokens[i]));
+                if (curr != ELEMENT_NOT_FOUND && prev != ELEMENT_NOT_FOUND) {
+                    output[prev][curr]++;
                 }
             }
         }
@@ -224,14 +224,32 @@ public class BigramModel {
      * $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        if (sentence.isEmpty()) {
+            return true;
+        }
+
+        String[] words = sentence.split(" ");
+        int curr = findIndex(mVocabulary, words[0]);
+        if (curr == ELEMENT_NOT_FOUND) {
+            return false;
+        }
+        // Checking only the next word, since the current word was checked in previous
+        // iteration
+        for (int i = 1; i < words.length; i++) {
+            int prev = curr;
+            curr = findIndex(mVocabulary, words[i]);
+            if (curr == ELEMENT_NOT_FOUND || mBigramCounts[prev][curr] == 0) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
-    //////////////////////////////////////////////////////////
+    ////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    //////////////////////////////////////////////////////////
+    ////////////////////////////////////
 
     /*
      * @pre: word is in lowercase
