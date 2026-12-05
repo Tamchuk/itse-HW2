@@ -22,9 +22,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    //////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    //////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -74,9 +74,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    //////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////
     // Questions 1 - 5: implement these
-    //////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -85,7 +85,7 @@ public class BigramModel {
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
         String[] vocabulary = new String[MAX_VOCABULARY_SIZE];
-        int vocabulary_length = 0;
+        int vocabularyLength = 0;
         File file = new File(fileName);
         BufferedReader reader = new BufferedReader(new FileReader(file));
 
@@ -94,17 +94,19 @@ public class BigramModel {
         while ((line = reader.readLine()) != null) {
             for (String token : line.split("\\s+")) {
                 String word = normalizeWord(token);
+                // Verify that the word is valid and hasn't been found yet
                 if (word != null && findIndex(vocabulary, word) == ELEMENT_NOT_FOUND) {
-                    vocabulary[vocabulary_length] = word;
-                    vocabulary_length++;
+                    vocabulary[vocabularyLength] = word;
+                    vocabularyLength++;
                 }
             }
         }
 
         reader.close();
 
-        String[] output = new String[vocabulary_length];
-        for (int i = 0; i < vocabulary_length; i++) {
+        // Copy the vocabulary to a properly sized output
+        String[] output = new String[vocabularyLength];
+        for (int i = 0; i < vocabularyLength; i++) {
             output[i] = vocabulary[i];
         }
 
@@ -117,8 +119,25 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+        File file = new File(fileName);
+        BufferedReader reader = new BufferedReader(new FileReader(file));
+        int[][] output = new int[MAX_VOCABULARY_SIZE][MAX_VOCABULARY_SIZE];
+
+        String line;
+        while ((line = reader.readLine()) != null) {
+            String[] tokens = line.split("\\s+");
+            // Iterate until the penultimate token: we want to compare each one to the next.
+            for (int i = 0; i < tokens.length - 1; i++) {
+                int x, y;
+                if (((x = findIndex(vocabulary, normalizeWord(tokens[i]))) != ELEMENT_NOT_FOUND)
+                        && ((y = findIndex(vocabulary, normalizeWord(tokens[i + 1]))) != ELEMENT_NOT_FOUND)) {
+                    output[x][y]++;
+                }
+            }
+        }
+
+        reader.close();
+        return output;
     }
 
     /*
@@ -152,10 +171,10 @@ public class BigramModel {
         return false;
     }
 
-    //////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    //////////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////
 
     /*
      * @pre: word is in lowercase
