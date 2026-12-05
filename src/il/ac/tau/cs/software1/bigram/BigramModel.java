@@ -24,9 +24,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    ////////////////////////////////
+    //////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    ////////////////////////////////
+    //////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -76,9 +76,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    ////////////////////////////////
+    //////////////////////////////
     // Questions 1 - 5: implement these
-    ////////////////////////////////
+    //////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -228,8 +228,11 @@ public class BigramModel {
         }
 
         String[] words = sentence.split(" ");
-        // Checking only the next word, since the current word was checked in previous
-        // iteration
+        // Check the first word, in case the sentence has only one word
+        if (getWordIndex(words[0]) == ELEMENT_NOT_FOUND) {
+            return false;
+        }
+
         for (int i = 0; i < words.length - 1; i++) {
             if (getBigramCount(words[i], words[i + 1]) == 0) {
                 return false;
@@ -239,10 +242,10 @@ public class BigramModel {
         return true;
     }
 
-    ////////////////////////////////
+    //////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    ////////////////////////////////
+    //////////////////////////////
 
     /*
      * @pre: word is in lowercase
