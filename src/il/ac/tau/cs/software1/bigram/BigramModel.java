@@ -24,9 +24,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    /////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    /////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -76,9 +76,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    /////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////
     // Questions 1 - 5: implement these
-    /////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -151,16 +151,16 @@ public class BigramModel {
      */
     public void saveModel(String fileName) throws IOException { // Question 3
         BufferedWriter vocabularyWriter = new BufferedWriter(new FileWriter(fileName + VOC_FILE_SUFFIX));
+        BufferedWriter countsWriter = new BufferedWriter(new FileWriter(fileName + COUNTS_FILE_SUFFIX));
 
         // Write the opening line (vocab size)
         vocabularyWriter.write(mVocabulary.length + " words" + System.lineSeparator());
+        // Write all the vocab to disk
         for (int i = 0; i < mVocabulary.length; i++) {
             vocabularyWriter.write(i + "," + mVocabulary[i] + System.lineSeparator());
         }
-        vocabularyWriter.close();
 
-        BufferedWriter countsWriter = new BufferedWriter(new FileWriter(fileName + COUNTS_FILE_SUFFIX));
-
+        // Write all non-zero bigram counts
         for (int i = 0; i < mBigramCounts.length; i++) {
             for (int j = 0; j < mBigramCounts[i].length; j++) {
                 int count = mBigramCounts[i][j];
@@ -169,13 +169,48 @@ public class BigramModel {
                 }
             }
         }
+
+        vocabularyWriter.close();
+        countsWriter.close();
     }
 
     /*
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        BufferedReader vocabReader = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX));
+        BufferedReader countsReader = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX));
+
+        // Read the vocab size
+        String line = vocabReader.readLine();
+        int numWords = Integer.parseInt(line.split(" ")[0]);
+        String[] newVocabulary = new String[numWords];
+
+        // Parse the whole vocab file
+        while ((line = vocabReader.readLine()) != null) {
+            String[] tokens = line.split(",");
+            // Trusting the index in the file, but instructions said we can assume it's
+            // valid
+            newVocabulary[Integer.parseInt(tokens[0])] = tokens[1];
+        }
+
+        int[][] newBigramCounts = new int[numWords][numWords];
+
+        // Parse the whole counts file
+        while ((line = countsReader.readLine()) != null) {
+            // Separate the count from the indices
+            String[] tokens = line.split("[:,]");
+            int x = Integer.parseInt(tokens[0]);
+            int y = Integer.parseInt(tokens[1]);
+            int count = Integer.parseInt(tokens[2]);
+            newBigramCounts[x][y] = count;
+        }
+
+        vocabReader.close();
+        countsReader.close();
+
+        mVocabulary = newVocabulary;
+        mBigramCounts = newBigramCounts;
     }
 
     /*
@@ -193,10 +228,10 @@ public class BigramModel {
         return false;
     }
 
-    /////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    /////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////
 
     /*
      * @pre: word is in lowercase
