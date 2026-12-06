@@ -46,7 +46,7 @@ public class PacmanPlayer extends PacmanGameObject {
 			if (mInventoryComponent.getInventory().getTotalWeight() + bonus.getWeight() <= mInventoryComponent
 					.getMaxWeight()) {
 				// Move the bonus to the inventory position
-				bonus.getTransformComponent().position = mInventoryComponent.getInventoryPosition();
+				bonus.getTransformComponent().position = mInventoryComponent.getInventoryPosition().copy();
 				mInventoryComponent.getInventory().collect(bonus);
 				addScore(bonus.bonusScore);
 			}

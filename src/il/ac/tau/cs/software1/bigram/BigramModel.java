@@ -188,7 +188,7 @@ public class BigramModel {
 
         // Parse the whole vocab file
         while ((line = vocabReader.readLine()) != null) {
-            String[] tokens = line.split(",");
+            String[] tokens = line.split(",", 2);
             // Trusting the index in the file, instructions said we can assume it's valid
             newVocabulary[Integer.parseInt(tokens[0])] = tokens[1];
         }
