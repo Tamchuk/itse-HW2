@@ -31,6 +31,8 @@ public class PacmanGameApplication implements IGameLogic {
 		for (PacmanGameObject obj : objects)
 			if (obj instanceof PacmanPlayer) {
 				player = (PacmanPlayer)obj;
+				objects.remove(obj);
+				objects.add(player);
 				break;
 			}
 	}
